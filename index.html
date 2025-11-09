@@ -68,19 +68,50 @@ pre.logo {
 /* Menu */
 .indicator {
   text-align: left;
-  margin-bottom: 1em;
+  margin-bottom: 1.5em;
+  border-top: 2px solid var(--text-light);
+  border-bottom: 1px solid var(--text-light);
+  padding: 12px 0;
+  transition: opacity 0.3s ease;
 }
 
 .indicator span {
-  display: block;
-  margin: 2px 0;
-  padding-left: 2ch;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 12px 0 12px 2ch;
+  min-height: 44px;
   position: relative;
   cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.1s ease;
 }
 
 .indicator span:hover {
   font-weight: bold;
+}
+
+.indicator span:active {
+  background-color: rgba(139, 105, 20, 0.1);
+  transform: translateX(2px);
+}
+
+.indicator span::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 8px;
+  border-left: 4px solid var(--text-lighter);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  opacity: 0.5;
+  transition: opacity 0.2s, border-left-color 0.2s;
+}
+
+.indicator span:hover::after,
+.indicator span.active-arrow::after {
+  opacity: 1;
+  border-left-color: var(--accent-color);
 }
 
 .indicator .active-arrow::before {
@@ -136,12 +167,43 @@ a:hover {
 #work li,
 #research li {
   cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+#contact li:active,
+#work li:active,
+#research li:active {
+  background-color: rgba(139, 105, 20, 0.05);
+  transform: translateX(4px);
 }
 
 #contact li span,
 #research li span,
 #work li span {
   text-decoration: underline;
+  position: relative;
+}
+
+#contact li span::before,
+#research li span::before,
+#work li span::before {
+  content: "[";
+  color: var(--text-lighter);
+  margin-right: 2px;
+  opacity: 0.6;
+}
+
+#contact li span::after,
+#research li span::after,
+#work li span::after {
+  content: "]";
+  color: var(--text-lighter);
+  margin-left: 2px;
+  opacity: 0.6;
 }
 
 /* Footer / Guide */
@@ -170,7 +232,7 @@ footer {
 /* Guide text */
 .guide {
   text-align: center;
-  color: #666;
+  color: var(--text-lighter);
   font-size: 14px;
   margin: 0;
   padding-bottom: 8px;
@@ -205,6 +267,10 @@ footer {
 
   .bottom-bar {
     max-width: 100%;
+  }
+
+  .indicator .active-arrow::before {
+    font-size: 16px;
   }
 }
 
@@ -345,6 +411,9 @@ let workIndex = -1;
 let researchIndex = -1;
 let contactIndex = -1;
 
+// Detect touch device
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
 function updateMenuSelection() {
   menuItems.forEach((item, i) =>
     item.classList.toggle("active-arrow", i === currentIndex)
@@ -370,6 +439,22 @@ function updateContactSelection() {
   contactItems.forEach((li, i) => {
     li.style.fontWeight = i === contactIndex ? "bold" : "normal";
   });
+}
+
+function updateGuide() {
+  if (isTouchDevice) {
+    if (mode === "menu") {
+      guide.textContent = "Tap menu items to navigate";
+    } else if (mode === "work" || mode === "research" || mode === "contact") {
+      guide.textContent = "Tap links to open | Tap menu above to go back";
+    }
+  } else {
+    if (mode === "menu") {
+      guide.textContent = "[↑/↓] Navigate | [Enter] Select | [Esc] Go Back";
+    } else {
+      guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+    }
+  }
 }
 
 /* Keyboard navigation */
@@ -446,17 +531,17 @@ function handleMenuEnter(isKeyboard = false) {
     mode = "work";
     workIndex = isKeyboard ? 0 : -1;
     updateWorkSelection();
-    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+    updateGuide();
   } else if (current === "research") {
     mode = "research";
     researchIndex = isKeyboard ? 0 : -1;
     updateResearchSelection();
-    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+    updateGuide();
   } else if (current === "contact") {
     mode = "contact";
     contactIndex = isKeyboard ? 0 : -1;
     updateContactSelection();
-    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+    updateGuide();
   }
 }
 
@@ -468,7 +553,7 @@ function exitSubmenu() {
   updateWorkSelection();
   updateResearchSelection();
   updateContactSelection();
-  guide.textContent = "[↑/↓] Navigate | [Enter] Select | [Esc] Go Back";
+  updateGuide();
 }
 
 function openLink(li) {
@@ -531,6 +616,7 @@ contactItems.forEach((li, index) => {
 });
 
 updateMenuSelection();
+updateGuide();
     </script>
   </body>
 </html>
