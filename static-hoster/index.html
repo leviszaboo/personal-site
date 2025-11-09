@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Hoster</title>
+    <style>
+        :root {
+  --bg-color: #ffffff;
+  --text-color: #2b2520;
+  --text-light: #c4b5a0;
+  --text-lighter: #6b5d52;
+  --hover-color: #8b6914;
+  --accent-color: #9a8268;
+}
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--text-light);
+            padding-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 12px;
+            margin-bottom: 10px;
+            white-space: pre;
+        }
+
+        .menu {
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            padding: 10px;
+            margin-bottom: 2px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            padding-left: 2ch;
+            position: relative;
+        }
+
+        .menu-item.active {
+            font-weight: bold;
+        }
+
+        .menu-item.active::before {
+            content: "> ";
+            color: var(--accent-color);
+            font-weight: bold;
+            position: absolute;
+            margin-left: -2ch;
+        }
+
+        .menu-item:hover {
+            font-weight: bold;
+        }
+
+        .section {
+            display: none;
+            padding: 20px;
+            border: 1px solid var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--text-light);
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus {
+            outline: none;
+            border-color: var(--hover-color);
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--text-light);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid var(--text-light);
+            display: none;
+            background-color: var(--bg-color);
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.error {
+            border-color: #d32f2f;
+            color: #d32f2f;
+        }
+
+        .result.success {
+            border-color: #388e3c;
+            color: var(--text-color);
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--text-light);
+            padding: 10px 20px;
+        }
+
+        .guide {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border: 1px solid var(--text-light);
+            margin-left: 10px;
+            font-size: 12px;
+        }
+
+        .status-pending {
+            color: #f57c00;
+            border-color: #f57c00;
+        }
+
+        .status-cloned {
+            color: var(--hover-color);
+            border-color: var(--hover-color);
+        }
+
+        .status-completed {
+            color: #388e3c;
+            border-color: #388e3c;
+        }
+
+        .status-failed {
+            color: #d32f2f;
+            border-color: #d32f2f;
+        }
+
+        .deployment-info {
+            margin-top: 10px;
+        }
+
+        .deployment-info div {
+            margin-bottom: 8px;
+        }
+
+        a {
+            color: var(--text-color);
+            text-decoration: underline;
+        }
+
+        a:hover {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+ _____ _        _   _         _   _           _
+/  ___| |      | | (_)       | | | |         | |
+\ `--.| |_ __ _| |_ _  ___   | |_| | ___  ___| |_ ___ _ __
+ `--. \ __/ _` | __| |/ __|  |  _  |/ _ \/ __| __/ _ \ '__|
+/\__/ / || (_| | |_| | (__   | | | | (_) \__ \ ||  __/ |
+\____/ \__\__,_|\__|_|\___|  \_| |_/\___/|___/\__\___|_|
+            </div>
+            <div>Deploy your static websites and React apps instantly</div>
+        </div>
+
+        <div class="menu">
+            <div class="menu-item" data-menu="0">1. Create Deployment</div>
+            <div class="menu-item" data-menu="1">2. Check Status</div>
+        </div>
+
+        <div class="section" id="create-section">
+            <h2>&gt; Create New Deployment</h2>
+            <form id="create-form">
+                <div class="form-group">
+                    <label for="github-url">GitHub Repository URL:</label>
+                    <input type="url" id="github-url" name="github_url"
+                           placeholder="https://github.com/username/repository" required>
+                </div>
+                <div class="form-group">
+                    <label for="deployment-name">Deployment Name:</label>
+                    <input type="text" id="deployment-name" name="name"
+                           placeholder="my-awesome-site" required>
+                </div>
+                <button type="submit">Deploy</button>
+                <button type="button" id="cancel-create">Cancel (Esc)</button>
+            </form>
+            <div class="result" id="create-result"></div>
+        </div>
+
+        <div class="section" id="status-section">
+            <h2>&gt; Check Deployment Status</h2>
+            <form id="status-form">
+                <div class="form-group">
+                    <label for="status-name">Deployment Name:</label>
+                    <input type="text" id="status-name" name="name"
+                           placeholder="my-awesome-site" required>
+                </div>
+                <button type="submit">Check Status</button>
+                <button type="button" id="cancel-status">Cancel (Esc)</button>
+            </form>
+            <div class="result" id="status-result"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="guide" id="guide-text">
+            [↑/↓] Navigate Menu | [Enter] Select | [Tab] Navigate Form | [Esc] Back to Menu
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5001';
+        let currentMenu = -1;
+        let currentSection = null;
+
+        const menuItems = document.querySelectorAll('.menu-item');
+        const sections = {
+            0: document.getElementById('create-section'),
+            1: document.getElementById('status-section')
+        };
+
+        // Menu navigation
+        function selectMenu(index) {
+            menuItems.forEach(item => item.classList.remove('active'));
+            if (index >= 0 && index < menuItems.length) {
+                currentMenu = index;
+                menuItems[index].classList.add('active');
+            }
+        }
+
+        function activateSection(index) {
+            Object.values(sections).forEach(section => section.classList.remove('active'));
+            sections[index].classList.add('active');
+            currentSection = index;
+
+            // Focus first input in the section
+            const firstInput = sections[index].querySelector('input');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+        }
+
+        function backToMenu() {
+            Object.values(sections).forEach(section => section.classList.remove('active'));
+            currentSection = null;
+            selectMenu(0);
+
+            // Clear results
+            document.getElementById('create-result').classList.remove('show', 'error', 'success');
+            document.getElementById('status-result').classList.remove('show', 'error', 'success');
+
+            // Reset forms
+            document.getElementById('create-form').reset();
+            document.getElementById('status-form').reset();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            // If we're in a section
+            if (currentSection !== null) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    backToMenu();
+                }
+                // Let Tab work naturally for form navigation
+                return;
+            }
+
+            // Menu navigation
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                const next = (currentMenu + 1) % menuItems.length;
+                selectMenu(next);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                const prev = (currentMenu - 1 + menuItems.length) % menuItems.length;
+                selectMenu(prev);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (currentMenu >= 0) {
+                    activateSection(currentMenu);
+                }
+            }
+        });
+
+        // Click navigation
+        menuItems.forEach((item, index) => {
+            item.addEventListener('click', () => {
+                selectMenu(index);
+                activateSection(index);
+            });
+        });
+
+        // Cancel buttons
+        document.getElementById('cancel-create').addEventListener('click', backToMenu);
+        document.getElementById('cancel-status').addEventListener('click', backToMenu);
+
+        // Create deployment form
+        document.getElementById('create-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const resultDiv = document.getElementById('create-result');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            submitBtn.disabled = true;
+            resultDiv.textContent = 'Creating deployment...';
+            resultDiv.className = 'result show';
+
+            const formData = {
+                github_url: document.getElementById('github-url').value,
+                name: document.getElementById('deployment-name').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/api/deployments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.className = 'result show success';
+                    resultDiv.innerHTML = `
+                        <div><strong>✓ Deployment created successfully!</strong></div>
+                        <div class="deployment-info">
+                            <div>ID: ${data.id}</div>
+                            <div>Name: ${data.name}</div>
+                            <div>Status: <span class="status-badge status-${data.status.toLowerCase()}">${data.status}</span></div>
+                            <div>GitHub: ${data.github_url}</div>
+                            ${data.url ? `<div>URL: <a href="${data.url}" target="_blank">${data.url}</a></div>` : '<div>URL will be available when deployment completes</div>'}
+                        </div>
+                    `;
+                    e.target.reset();
+                } else {
+                    throw new Error(data.description || 'Failed to create deployment');
+                }
+            } catch (error) {
+                resultDiv.className = 'result show error';
+                resultDiv.textContent = `✗ Error: ${error.message}`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Check status form
+        document.getElementById('status-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const resultDiv = document.getElementById('status-result');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            submitBtn.disabled = true;
+            resultDiv.textContent = 'Fetching deployment status...';
+            resultDiv.className = 'result show';
+
+            const name = document.getElementById('status-name').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/deployments/by-name/${encodeURIComponent(name)}`);
+
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('Deployment not found');
+                    }
+                    throw new Error('Failed to fetch deployment');
+                }
+
+                const data = await response.json();
+
+                resultDiv.className = 'result show success';
+                resultDiv.innerHTML = `
+                    <div><strong>Deployment Information</strong></div>
+                    <div class="deployment-info">
+                        <div>ID: ${data.id}</div>
+                        <div>Name: ${data.name}</div>
+                        <div>Status: <span class="status-badge status-${data.status.toLowerCase()}">${data.status}</span></div>
+                        <div>GitHub: ${data.github_url}</div>
+                        ${data.url ? `<div>URL: <a href="${data.url}" target="_blank">${data.url}</a></div>` : '<div>URL: Not yet available</div>'}
+                        <div>Created: ${new Date(data.created_at).toLocaleString()}</div>
+                        <div>Updated: ${new Date(data.updated_at).toLocaleString()}</div>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.className = 'result show error';
+                resultDiv.textContent = `✗ Error: ${error.message}`;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Initialize
+        selectMenu(0);
+    </script>
+</body>
+</html>

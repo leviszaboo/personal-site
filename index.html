@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Levente Szabo</title>
+    <style>
+:root {
+  --bg-color: #ffffff;
+  --text-color: #2b2520;
+  --text-light: #c4b5a0;
+  --text-lighter: #6b5d52;
+  --hover-color: #8b6914;
+  --accent-color: #9a8268;
+}
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 40px 20px 20px;
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding-bottom: max(20px, calc(100vh - 100% - 1rem));
+}
+
+.app {
+  width: 100%;
+  max-width: 800px;
+  flex: 1 0 auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 2em;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--text-light);
+  padding-bottom: 20px;
+}
+
+pre.logo {
+  margin: 0;
+  line-height: 1.1;
+  font-size: 14px;
+  color: var(--text-color);
+  white-space: pre;
+}
+
+.intro {
+  margin-left: 20px;
+  font-weight: bold;
+  font-size: 18px;
+  color: var(--text-color);
+}
+
+/* Menu */
+.indicator {
+  text-align: left;
+  margin-bottom: 1em;
+}
+
+.indicator span {
+  display: block;
+  margin: 2px 0;
+  padding-left: 2ch;
+  position: relative;
+  cursor: pointer;
+}
+
+.indicator span:hover {
+  font-weight: bold;
+}
+
+.indicator .active-arrow::before {
+  content: "> ";
+  color: var(--accent-color);
+  font-weight: bold;
+  position: absolute;
+  margin-left: -2ch;
+}
+
+.indicator .active-arrow {
+  font-weight: bold;
+}
+
+/* Sections */
+section {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  margin-top: 20px;
+}
+
+section.active {
+  display: block;
+  opacity: 1;
+}
+
+h2 {
+  margin: 0 0 10px 0;
+}
+
+ul {
+  list-style-type: none;
+  padding-left: 20px;
+  margin: 0;
+}
+
+li::before {
+  content: "- ";
+}
+
+a {
+  color: var(--text-color);
+  text-decoration: underline;
+}
+
+a:hover {
+  font-weight: bold;
+}
+
+/* Contact and Project items clickable */
+#contact li,
+#work li,
+#research li {
+  cursor: pointer;
+}
+
+#contact li span,
+#research li span,
+#work li span {
+  text-decoration: underline;
+}
+
+/* Footer / Guide */
+.bottom-bar {
+  width: 100%;
+  max-width: 800px;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  background-color: var(--bg-color);
+  box-sizing: border-box;
+  padding-top: 8px;
+  border-top: 1px solid var(--text-light);
+}
+
+footer {
+  text-align: center;
+  color: var(--text-lighter);
+  font-size: 13px;
+  white-space: pre;
+  line-height: 1.2;
+  background-color: var(--bg-color);
+}
+
+/* Guide text */
+.guide {
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+  margin: 0;
+  padding-bottom: 8px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 20px 20px 20px;
+    padding-bottom: max(20px, calc(100vh - 100% - 1rem));
+  }
+
+  .header {
+    flex-wrap: nowrap;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  pre.logo {
+    font-size: 12px;
+  }
+
+  .intro {
+    margin-left: 12px;
+    margin-top: 0;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .guide {
+    font-size: 12px;
+  }
+
+  .bottom-bar {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 550px) {
+  body {
+    font-size: 14px;
+  }
+
+  footer {
+    font-size: 11px;
+  }
+
+  .guide {
+    font-size: 11px;
+  }
+}  </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="header">
+        <pre class="logo">
+ _,-._
+/ \_/ \
+>-(_)-<    
+\_/ \_/
+  `-' 
+        </pre>
+        <div class="intro">Hey, I'm Levi</div>
+      </header>
+
+      <!-- MAIN MENU -->
+      <div class="indicator" id="menu">
+        <span class="active-arrow" data-index="0">About</span>
+        <span data-index="1">Skills</span>
+        <span data-index="2">Work</span>
+        <span data-index="3">Research</span>
+        <span data-index="4">Contact</span>
+      </div>
+
+      <!-- SECTIONS -->
+      <section class="active" id="about">
+        <h2>About</h2>
+        <p>
+          I'm Levi, an aspiring software engineer and computer science student
+          based in Amsterdam. This website is my personal interactive "terminal
+          app."
+        </p>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul>
+          <li>JavaScript / TypeScript / React</li>
+          <li>Node.js / Express / REST APIs</li>
+          <li>HTML / CSS / Responsive Design</li>
+          <li>Python / Django / SQLite</li>
+        </ul>
+      </section>
+
+      <section id="work">
+        <h2>Work</h2>
+        <ul>
+          <li>
+            <span>Portfolio Terminal</span> - The site you're viewing right now.
+          </li>
+          <li data-link="https://luigisimiani.com">
+            <span>Luigi Simiani Portfolio</span> - Portfolio website of
+            Amsterdam-based photographer Luigi Simiani.
+          </li>
+          <li data-link="/static-hoster">
+            <span>Static Website Deployment Service</span> - Copy-and-paste your
+            github URL to deploy a static site.
+          </li>
+        </ul>
+      </section>
+
+      <section id="research">
+        <h2>Research</h2>
+        <ul>
+          <li data-link="/thesis">
+            <span
+              >Effect of Train Traffic on House Prices in Dutch
+              Municipalities</span
+            >
+            - Bachelor's thesis in Economics and Business Economics at the
+            University of Amsterdam.
+          </li>
+        </ul>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <ul>
+          <li data-link="mailto:leventeszabo557@gmail.com">
+            Email: <span>leventeszabo557@gmail.com</span>
+          </li>
+          <li data-link="https://github.com/leviszaboo" target="_blank">
+            GitHub: <span>github.com/leviszaboo</span>
+          </li>
+          <li data-link="https://www.linkedin.com/in/leventeszabo97"
+            target="_blank">
+            LinkedIn:
+            <span>https://www.linkedin.com/in/leventeszabo97/</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- GUIDE + FOOTER SECTION -->
+    <div class="bottom-bar">
+      <div class="guide" id="guide">
+        [↑/↓] Navigate | [Enter] Select | [Esc] Go Back
+      </div>
+      <footer>
+                _(_)_                          wWWWw   _
+    @@@@       (_)@(_)   vVVVv     _     @@@@  (___) _(_)_
+    @@()@@ wWWWw  (_)\    (___)   _(_)_  @@()@@   Y  (_)@(_)
+    @@@@  (___)     `|/    Y    (_)@(_)  @@@@   \|/   (_)\
+    /      Y       \|    \|/    /(_)    \|      |/      |
+ \ |     \ |/       | / \ | /  \|/       |/    \|      \|/
+ \\|//   \\|///  \\\|//\\\|/// \|///  \\\|//  \\|//  \\\|// 
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      </footer>
+    </div>
+
+    <script>
+const sections = document.querySelectorAll("section");
+const menuItems = document.querySelectorAll("#menu span");
+const workItems = document.querySelectorAll("#work li");
+const researchItems = document.querySelectorAll("#research li");
+const contactItems = document.querySelectorAll("#contact li");
+const guide = document.getElementById("guide");
+
+let mode = "menu"; // "menu", "work", "research", "contact"
+let currentIndex = 0;
+let workIndex = -1;
+let researchIndex = -1;
+let contactIndex = -1;
+
+function updateMenuSelection() {
+  menuItems.forEach((item, i) =>
+    item.classList.toggle("active-arrow", i === currentIndex)
+  );
+  sections.forEach((sec, i) =>
+    sec.classList.toggle("active", i === currentIndex)
+  );
+}
+
+function updateWorkSelection() {
+  workItems.forEach((li, i) => {
+    li.style.fontWeight = i === workIndex ? "bold" : "normal";
+  });
+}
+
+function updateResearchSelection() {
+  researchItems.forEach((li, i) => {
+    li.style.fontWeight = i === researchIndex ? "bold" : "normal";
+  });
+}
+
+function updateContactSelection() {
+  contactItems.forEach((li, i) => {
+    li.style.fontWeight = i === contactIndex ? "bold" : "normal";
+  });
+}
+
+/* Keyboard navigation */
+document.addEventListener("keydown", (e) => {
+  if (mode === "menu") {
+    if (e.key === "ArrowDown") {
+      currentIndex = (currentIndex + 1) % menuItems.length;
+      updateMenuSelection();
+    } else if (e.key === "ArrowUp") {
+      currentIndex = (currentIndex - 1 + menuItems.length) % menuItems.length;
+      updateMenuSelection();
+    } else if (e.key === "Enter") {
+      handleMenuEnter(true);
+    }
+  } else if (mode === "work") {
+    if (e.key === "ArrowDown") {
+      workIndex =
+        workIndex === -1 ? 0 : (workIndex + 1) % workItems.length;
+      updateWorkSelection();
+    } else if (e.key === "ArrowUp") {
+      workIndex =
+        workIndex === -1
+          ? workItems.length - 1
+          : (workIndex - 1 + workItems.length) % workItems.length;
+      updateWorkSelection();
+    } else if (e.key === "Enter") {
+      if (workIndex !== -1) openLink(workItems[workIndex]);
+    } else if (e.key === "Escape") {
+      exitSubmenu();
+    }
+  } else if (mode === "research") {
+    if (e.key === "ArrowDown") {
+      researchIndex =
+        researchIndex === -1
+          ? 0
+          : (researchIndex + 1) % researchItems.length;
+      updateResearchSelection();
+    } else if (e.key === "ArrowUp") {
+      researchIndex =
+        researchIndex === -1
+          ? researchItems.length - 1
+          : (researchIndex - 1 + researchItems.length) % researchItems.length;
+      updateResearchSelection();
+    } else if (e.key === "Enter") {
+      if (researchIndex !== -1) openLink(researchItems[researchIndex]);
+    } else if (e.key === "Escape") {
+      exitSubmenu();
+    }
+  } else if (mode === "contact") {
+    if (e.key === "ArrowDown") {
+      contactIndex =
+        contactIndex === -1
+          ? 0
+          : (contactIndex + 1) % contactItems.length;
+      updateContactSelection();
+    } else if (e.key === "ArrowUp") {
+      contactIndex =
+        contactIndex === -1
+          ? contactItems.length - 1
+          : (contactIndex - 1 + contactItems.length) % contactItems.length;
+      updateContactSelection();
+    } else if (e.key === "Enter") {
+      if (contactIndex !== -1) openLink(contactItems[contactIndex]);
+    } else if (e.key === "Escape") {
+      exitSubmenu();
+    }
+  }
+});
+
+/* Helper functions */
+function handleMenuEnter(isKeyboard = false) {
+  const current = menuItems[currentIndex].textContent.trim().toLowerCase();
+  if (current === "work") {
+    mode = "work";
+    workIndex = isKeyboard ? 0 : -1;
+    updateWorkSelection();
+    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+  } else if (current === "research") {
+    mode = "research";
+    researchIndex = isKeyboard ? 0 : -1;
+    updateResearchSelection();
+    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+  } else if (current === "contact") {
+    mode = "contact";
+    contactIndex = isKeyboard ? 0 : -1;
+    updateContactSelection();
+    guide.textContent = "[↑/↓] Choose | [Enter] Open | [Esc] Go Back";
+  }
+}
+
+function exitSubmenu() {
+  mode = "menu";
+  workIndex = -1;
+  researchIndex = -1;
+  contactIndex = -1;
+  updateWorkSelection();
+  updateResearchSelection();
+  updateContactSelection();
+  guide.textContent = "[↑/↓] Navigate | [Enter] Select | [Esc] Go Back";
+}
+
+function openLink(li) {
+  const link = li.dataset.link;
+  if (link) window.open(link, "_blank");
+}
+
+/* Click support for menu items */
+menuItems.forEach((item, index) => {
+  item.addEventListener("click", () => {
+    currentIndex = index;
+    updateMenuSelection();
+    handleMenuEnter(false);
+  });
+});
+
+/* Hover and click support for work items */
+workItems.forEach((li, index) => {
+  li.addEventListener("mouseover", () => {
+    workIndex = index;
+    updateWorkSelection();
+  });
+  li.addEventListener("mouseout", () => {
+    workIndex = -1;
+    updateWorkSelection();
+  });
+  li.addEventListener("click", () => {
+    openLink(li);
+  });
+});
+
+/* Hover and click support for research items */
+researchItems.forEach((li, index) => {
+  li.addEventListener("mouseover", () => {
+    researchIndex = index;
+    updateResearchSelection();
+  });
+  li.addEventListener("mouseout", () => {
+    researchIndex = -1;
+    updateResearchSelection();
+  });
+  li.addEventListener("click", () => {
+    openLink(li);
+  });
+});
+
+/* Hover and click support for contact links */
+contactItems.forEach((li, index) => {
+  li.addEventListener("mouseover", () => {
+    contactIndex = index;
+    updateContactSelection();
+  });
+  li.addEventListener("mouseout", () => {
+    contactIndex = -1;
+    updateContactSelection();
+  });
+  li.addEventListener("click", () => {
+    openLink(li);
+  });
+});
+
+updateMenuSelection();
+    </script>
+  </body>
+</html>
